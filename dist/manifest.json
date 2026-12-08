@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "Command Block Studio",
   "short_name": "CmdBlock Studio",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Build Minecraft command blocks and chains with dropdowns, a visual guide, fullscreen editing, and copy/paste support.",
   "icons": {
     "16": "icons/icon-16.png",
