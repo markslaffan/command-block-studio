@@ -34,9 +34,9 @@ export function getURL(path: string): string {
 
 export function getVersion(): string {
   try {
-    return host?.runtime?.getManifest?.()?.version ?? '0.1.1-dev'
+    return host?.runtime?.getManifest?.()?.version ?? '0.1.2-dev'
   } catch {
-    return '0.1.1-dev'
+    return '0.1.2-dev'
   }
 }
 

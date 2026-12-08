@@ -1,1 +1,1 @@
-import{o as e,t as o,a as r}from"./assets/extension-DWt4vsio.js";e(async t=>(typeof t=="string"?t:t?.type)==="open-editor"?(await o({url:r("editor.html"),active:!0}),{opened:!0}):{ignored:!0});console.info("[Command Block Studio] background ready");
+import{o as e,t as o,a as r}from"./assets/extension-D-sLYuZ-.js";e(async t=>(typeof t=="string"?t:t?.type)==="open-editor"?(await o({url:r("editor.html"),active:!0}),{opened:!0}):{ignored:!0});console.info("[Command Block Studio] background ready");

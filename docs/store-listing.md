@@ -1,12 +1,12 @@
 # Store Listing (Chrome Web Store + Firefox Add-ons)
 
-Store-ready copy for **Command Block Studio** (v0.1.1).
+Store-ready copy for **Command Block Studio** (v0.1.2).
 
 ## Shared
 
 - **Name:** Command Block Studio
 - **Short name:** CmdBlock Studio
-- **Version:** 0.1.1
+- **Version:** 0.1.2
 - **Homepage / support URL:** https://github.com/markslaffan/command-block-studio
 - **Privacy policy URL:** https://github.com/markslaffan/command-block-studio/blob/main/docs/store-listing.md#privacy-policy
 - **Screenshot:** `store/screenshot-1280x800.png` (1280×800 PNG)
@@ -72,7 +72,7 @@ If this policy changes, the repository and store listing will be updated.
 
 ## Chrome Web Store submission notes
 
-- **Package:** Upload the ZIP built from `dist/` (or the `command-block-studio-chrome-v0.1.1.zip` release asset).
+- **Package:** Upload the ZIP built from `dist/` (or the `command-block-studio-chrome-v0.1.2.zip` release asset).
 - **Single purpose:** Build and export Minecraft command-block chains/commands.
 - **Permission justification (copy/paste):**
   - `storage`: Save and restore the user's command-block draft locally.
@@ -82,7 +82,7 @@ If this policy changes, the repository and store listing will be updated.
 
 ## Firefox Add-ons (AMO) submission notes
 
-- **Package:** Upload the ZIP built from `dist-firefox/` (or the `command-block-studio-firefox-v0.1.1.zip` release asset).
+- **Package:** Upload the ZIP built from `dist-firefox/` (or the `command-block-studio-firefox-v0.1.2.zip` release asset).
 - **Manifest settings:** Gecko minimum version is `142.0`; `data_collection_permissions.required` is `["none"]`.
 - **Permission justification (copy/paste):**
   - `storage`: Save and restore the user's command-block draft locally.
