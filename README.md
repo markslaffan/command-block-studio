@@ -2,75 +2,99 @@
 
 A cross-browser (Chrome + Firefox) extension for building Minecraft command blocks and chains with dropdowns, a visual on-screen guide, fullscreen editing, and copy/paste support.
 
-> **Status: Phase 6 complete — fullscreen polish, undo/redo, and final verification.** The editor copies plain command lines or Java `/setblock` placement commands, parses pasted commands (including its own placements) back into editable blocks, imports/exports full projects as JSON, and supports undo/redo across chain, target, and selection changes. All 47 tests pass and both Chrome and Firefox builds are clean.
+![Command Block Studio editor screenshot](store/screenshot-1280x800.png)
 
-## Requirements
+## Features
+
+- Visual command-block chain editor with drag-to-reorder blocks.
+- Dropdown-driven command builder for common commands, with raw-text fallback for unsupported/custom commands.
+- Targets: **Java 1.21.x**, **Java 26.3**, and **Bedrock**.
+- Block settings: impulse/chain/repeat, conditional, needs redstone, auto, and tick delay.
+- Live command preview and target compatibility warnings.
+- Copy plain command lines or Java `/setblock` placement commands.
+- Paste command lines or tool-generated `/setblock` placements back into editable blocks.
+- Project JSON import/export and autosaved drafts.
+- Undo/redo and fullscreen editing.
+- No remote scripts, no analytics, no account.
+
+> Bedrock `/setblock` cannot store command text, so Bedrock uses plain command export.
+
+## Install
+
+### Download a release
+
+Prebuilt extension ZIPs are published on the [Releases page](https://github.com/markslaffan/command-block-studio/releases).
+
+- **Chrome / Chromium:** download `command-block-studio-chrome-v*.zip`, extract it, open `chrome://extensions`, enable **Developer mode**, click **Load unpacked**, and select the extracted `dist` folder.
+- **Firefox:** download `command-block-studio-firefox-v*.zip`, extract it, open `about:debugging#/runtime/this-firefox`, click **Load Temporary Add-on**, and select `dist-firefox/manifest.json`.
+
+Firefox temporary add-ons are removed when Firefox closes. Permanent Firefox installation requires a signed AMO build.
+
+### Build from source
+
+Requirements:
 
 - Node.js 20.19+ or 22.12+ (Vite 7 requirement)
 - npm 10+
 
-## Setup
-
 ```bash
 npm install
+npm run build:all
 ```
+
+Build outputs:
+
+- `dist/` — Chrome/Chromium MV3 extension
+- `dist-firefox/` — Firefox MV3 extension
 
 ## Development
 
 ```bash
-# Chrome-style build/dev server (serves the Chrome manifest at /manifest.json)
+# Chrome-style dev server
 npm run dev
 
-# Firefox-style build/dev server
+# Firefox-style dev server
 npm run dev:firefox
-```
 
-The dev server is useful for styling the editor without loading it as an extension. For actual extension testing, use a build and load the unpacked output.
+# Typecheck
+npm run typecheck
 
-## Builds
-
-```bash
-# Typecheck + Chrome build -> dist/
-npm run build
-
-# Typecheck + Firefox build -> dist-firefox/
-npm run build:firefox
-
-# Both builds
-npm run build:all
-
-# Run command schema tests
+# Tests
 npm test
 
-# Regenerate extension icons
+# Build Chrome
+npm run build
+
+# Build Firefox
+npm run build:firefox
+
+# Build both
+npm run build:all
+
+# Regenerate icons
 npm run icons
 ```
 
-Each build emits the correct `manifest.json`, `background.js`, `popup.html`, `editor.html`, bundled assets, and icons at the output root.
+The dev server is useful for UI work. For actual extension behavior, load the built `dist/` or `dist-firefox/` folder as an unpacked/temporary extension.
 
-## Load the extension
+## Usage
 
-### Chrome / Chromium
+1. Click the Command Block Studio toolbar icon.
+2. Open the editor.
+3. Choose a target version (Java 1.21.x, Java 26.3, or Bedrock).
+4. Add commands from the palette and edit them in the inspector.
+5. Drag blocks to reorder the chain.
+6. Copy plain commands or Java `/setblock` placements, or export/import Project JSON.
 
-1. Run `npm run build`.
-2. Open `chrome://extensions`.
-3. Enable **Developer mode**.
-4. Click **Load unpacked** and select the `dist` folder.
-5. Click the toolbar icon, then **Open editor**.
+Keyboard shortcuts:
 
-### Firefox
-
-1. Run `npm run build:firefox`.
-2. Open `about:debugging#/runtime/this-firefox`.
-3. Click **Load Temporary Add-on**.
-4. Select `dist-firefox/manifest.json`.
-5. Click the toolbar icon, then **Open editor**.
-
-Firefox temporary add-ons are removed when the browser closes. A signed build for permanent installation can be submitted to AMO after the feature work is complete.
+- `Ctrl/⌘ + Shift + F` — Toggle fullscreen
+- `Ctrl/⌘ + Z` — Undo
+- `Ctrl/⌘ + Shift + Z` or `Ctrl+Y` — Redo
 
 ## Project structure
 
-```
+```text
 manifests/
   chrome.json          Chrome MV3 manifest
   firefox.json         Firefox MV3 manifest
@@ -87,29 +111,42 @@ src/
     history.ts         Undo/redo snapshots, coalescing, and selection state
     io.ts              Plain/setblock export and command/setblock paste parsing
     project.ts         Project JSON serialization and validation
+  commands/
+    schema.ts          Command tree/argument model
+    registry.ts        Serialization, parsing, filtering, and compatibility checks
+    data/              Java/Bedrock command presets and dropdown data
   shared/
     extension.ts       Cross-browser API adapter
     storage.ts         Draft persistence helper
     clipboard.ts       Clipboard copy helper with dev-preview fallback
   styles/global.css    Shared theme
+docs/
+  store-listing.md     Store-ready Chrome/Firefox listing copy and privacy notes
+store/
+  screenshot-1280x800.png
 popup.html             Popup page entry
 editor.html            Editor page entry
 vite.config.ts         Multi-page build + manifest emission
 ```
 
-## Command data
+## Permissions & privacy
 
-`src/commands/schema.ts` defines the command tree/argument model. `src/commands/data/java-26.3.ts` contains 32 Java 26.3 command definitions (including `/compute`, `/posteffect`, `/item fill|override`, and `/execute if|unless slots`). Java 1.21.x is derived from that preset in `src/commands/data/java-1.21.ts` with 26.3-only steps removed and explicit `/item modify|replace` forms; Bedrock has its own curated preset in `src/commands/data/bedrock.ts` with forms such as `/testfor`, `/testforblock`, `/titleraw`, and `/scoreboard players test`. `src/commands/registry.ts` serializes configs to command strings, parses pasted commands back into configs (keeping unknown commands as editable raw text), filters commands and nodes by target, reports incompatibilities, and exposes `availableNodes`/`variants` for the editor form. `npm test` covers round-tripping, multi-token arguments, aliases, nested `execute ... run`, version filtering/presets, compatibility warnings, chain defaults, clipboard export, paste parsing, project JSON, and undo/redo history.
+The extension requests only:
 
-The editor form in `src/editor/CommandForm.tsx` is generated from the schema: step variants, argument dropdowns with free-text fallback, nested commands, and a live serialized preview. Clicking a palette command adds a block; drag its handle to reorder, or use the inspector to set impulse/chain/repeat, conditional, redstone, auto, and tick delay. Drafts autosave to extension storage. The toolbar can copy plain command lines or Java `/setblock` placements (with configurable first position and chain direction), paste commands or tool-generated placements back into the chain, and open a Project JSON dialog to save or reload the whole chain. Bedrock `/setblock` cannot store command text, so the placement format is Java-only with an in-editor notice. Undo/redo covers add, edit, duplicate, delete, reorder, paste, target changes, and project loads; rapid edits to one block are coalesced, and `⌘/Ctrl+Z` / `⌘/Ctrl+Shift+Z` (or `Ctrl+Y`) work outside text fields. The fullscreen button and `⌘/Ctrl+Shift+F` use a platform-aware shortcut label; fullscreen gives the canvas more room and shows an Esc hint in the status bar.
+- `storage` — save/restore local drafts.
+- `clipboardWrite` — copy commands/JSON when you click Copy.
+- `tabs` — open/focus the editor tab.
 
-The extension uses no remote scripts and requests only `storage`, `clipboardWrite`, and `tabs` permissions.
+Command Block Studio does not collect, transmit, or sell personal data. It has no analytics, no remote scripts, and no external network requests for user data. Drafts are stored locally in browser extension storage. See [docs/store-listing.md](docs/store-listing.md#privacy-policy).
 
-## Roadmap
+## Store submission
 
-- [x] Phase 1 — Scaffold, manifests, build pipeline, launcher, editor shell, fullscreen button
-- [x] Phase 2 — Command schema, 30+ Java 26.3 command definitions, serializer/parser, 13 tests
-- [x] Phase 3 — Editor UI: palette, inspector, chain cards, drag reorder, live preview, 21 tests
-- [x] Phase 4 — Java 1.21.x and Bedrock presets with incompatibility warnings, 30 tests
-- [x] Phase 5 — Clipboard formats, `/setblock` placement generation, paste parser, JSON import-export, 41 tests
-- [x] Phase 6 — Fullscreen polish, undo/redo, tests, browser verification, 47 tests
+Copy-paste-ready Chrome Web Store and Firefox Add-ons listing text, permission justifications, and privacy notes are in [docs/store-listing.md](docs/store-listing.md).
+
+## Status
+
+All planned phases are complete. Current test suite: 47 passing tests.
+
+## License
+
+No license file is currently included in this repository.
